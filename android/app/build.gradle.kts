@@ -10,6 +10,9 @@ plugins {
 val previewSuffix = providers.gradleProperty("androidPreviewSuffix").orElse(".preview").get()
 require(previewSuffix in setOf(".preview", ".preview.migration"))
 
+val distribution = providers.gradleProperty("distribution").orElse("play").get()
+require(distribution in setOf("play", "onestore")) { "distribution must be play or onestore." }
+
 val uploadSigning = Properties()
 val signingFile = rootProject.file("key.properties")
 if (signingFile.isFile) {
@@ -31,7 +34,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.kobbokkom.kkomi"
+        applicationId = if (distribution == "onestore") "com.kobbokkom.kkomi.onestore" else "com.kobbokkom.kkomi"
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode

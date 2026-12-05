@@ -36,6 +36,8 @@ PPTX·PPSX·POTX는 Office Kit로 표시합니다. 암호화된 프레젠테이�
 
 릴리스 빌드는 기존 꼬미의 AdMob 앱과 배너 단위를 사용합니다. 변경할 때는 Gradle 속성 `androidAdMobAppId`와 Flutter의 `--dart-define=ANDROID_ADMOB_BANNER_ID=...`를 사용합니다. Play 업로드 서명 정보는 로컬 `android/key.properties`의 `storeFile`, `storePassword`, `keyAlias`, `keyPassword`에 설정합니다.
 
+원스토어용 `com.kobbokkom.kkomi.onestore` APK는 기존 릴리스 파일과 경로가 겹치지 않도록 서명을 설정한 별도 임시 체크아웃에서 `ORG_GRADLE_PROJECT_distribution=onestore flutter build apk --release`로 빌드합니다. `build/app/outputs/flutter-apk/app-release.apk`를 원스토어용 파일명으로 복사해 제출합니다.
+
 ## iOS 빌드
 
 iOS 18 이상에서 Files로 문서를 열 수 있습니다. HWP와 HWPX는 기기 안에서 rhwp를 실행합니다. iOS 디버그 빌드는 AdMob 테스트 ID를, 릴리스 빌드는 기존 꼬미 iOS 앱과 배너 ID를 사용합니다. 앱 ID는 `ios/Flutter/Release.xcconfig`, 배너 ID는 `IOS_ADMOB_BANNER_ID`에서 설정합니다.
