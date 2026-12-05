@@ -36,7 +36,7 @@ PPTX·PPSX·POTX는 Office Kit로 표시합니다. 암호화된 프레젠테이�
 
 릴리스 빌드는 기존 꼬미의 AdMob 앱과 배너 단위를 사용합니다. 변경할 때는 Gradle 속성 `androidAdMobAppId`와 Flutter의 `--dart-define=ANDROID_ADMOB_BANNER_ID=...`를 사용합니다. Play 업로드 서명 정보는 로컬 `android/key.properties`의 `storeFile`, `storePassword`, `keyAlias`, `keyPassword`에 설정합니다.
 
-원스토어용 `com.kobbokkom.kkomi.onestore` APK는 기존 릴리스 파일과 경로가 겹치지 않도록 서명을 설정한 별도 임시 체크아웃에서 `ORG_GRADLE_PROJECT_distribution=onestore flutter build apk --release`로 빌드합니다. `build/app/outputs/flutter-apk/app-release.apk`를 원스토어용 파일명으로 복사해 제출합니다.
+원스토어용 `com.kobbokkom.kkomi.onestore` APK는 광고 SDK 없이 빌드합니다. `bash tools/build-onestore.sh <버전코드> <원스토어용.apk>`를 실행하세요. 스크립트는 `android/key.properties`의 서명 설정을 사용하고 임시 디렉터리에서 빌드합니다.
 
 ## iOS 빌드
 
