@@ -12,14 +12,9 @@ require(previewSuffix in setOf(".preview", ".preview.migration"))
 
 val distribution = providers.gradleProperty("distribution").orElse("play").get()
 require(distribution in setOf("play", "onestore")) { "distribution must be play or onestore." }
-require(distribution != "onestore" || findProject(":google_mobile_ads") == null) {
-    "Build the ad-free ONE Store APK with tools/build-onestore.sh."
-}
 
 val uploadSigning = Properties()
-val signingFile = rootProject.file(
-    providers.gradleProperty("uploadSigningProperties").orElse("key.properties").get(),
-)
+val signingFile = rootProject.file("key.properties")
 if (signingFile.isFile) {
     signingFile.inputStream().use { uploadSigning.load(it) }
 }
@@ -52,7 +47,7 @@ android {
     signingConfigs {
         if (signingFile.isFile) {
             create("upload") {
-                storeFile = signingFile.parentFile.resolve(requireNotNull(uploadSigning.getProperty("storeFile")))
+                storeFile = rootProject.file(requireNotNull(uploadSigning.getProperty("storeFile")))
                 storePassword = uploadSigning.getProperty("storePassword")
                 keyAlias = uploadSigning.getProperty("keyAlias")
                 keyPassword = uploadSigning.getProperty("keyPassword")
