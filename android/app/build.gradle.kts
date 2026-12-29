@@ -12,6 +12,7 @@ require(previewSuffix in setOf(".preview", ".preview.migration"))
 
 val distribution = providers.gradleProperty("distribution").orElse("play").get()
 require(distribution in setOf("play", "onestore")) { "distribution must be play or onestore." }
+val oneStore = distribution == "onestore"
 
 val uploadSigning = Properties()
 val signingFile = rootProject.file("key.properties")
@@ -33,15 +34,21 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
+    buildFeatures { buildConfig = true }
+
     defaultConfig {
-        applicationId = if (distribution == "onestore") "com.kobbokkom.kkomi.onestore" else "com.kobbokkom.kkomi"
+        applicationId = if (oneStore) "com.kobbokkom.kkomi.onestore" else "com.kobbokkom.kkomi"
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["admobAppId"] = providers.gradleProperty("androidAdMobAppId")
-            .orElse("ca-app-pub-6737616702687889~7960117509").get()
+        manifestPlaceholders["admobAppId"] = if (oneStore) {
+            "ca-app-pub-6737616702687889~3997897123"
+        } else {
+            providers.gradleProperty("androidAdMobAppId").orElse("ca-app-pub-6737616702687889~7960117509").get()
+        }
         manifestPlaceholders["appLabel"] = "꼬미"
+        buildConfigField("String", "ONE_STORE_BANNER_ID", "null")
     }
 
     signingConfigs {
@@ -66,6 +73,7 @@ android {
 
         release {
             signingConfig = signingConfigs.findByName("upload")
+            buildConfigField("String", "ONE_STORE_BANNER_ID", if (oneStore) "\"ca-app-pub-6737616702687889/3149372394\"" else "null")
         }
     }
 }

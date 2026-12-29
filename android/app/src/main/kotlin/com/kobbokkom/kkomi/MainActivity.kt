@@ -105,6 +105,12 @@ class MainActivity : FlutterActivity() {
             }?.forEach(File::delete)
         }
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "kkomi/ads").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "oneStoreBannerId" -> result.success(BuildConfig.ONE_STORE_BANNER_ID)
+                else -> result.notImplemented()
+            }
+        }
         flutterEngine.platformViewsController.registry.registerViewFactory(
             "kkomi/viewer", DocumentWebViewFactory(messenger)
         )

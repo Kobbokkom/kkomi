@@ -7,7 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'localization.dart';
 
-const _androidBannerId = kReleaseMode
+const _playBannerId = kReleaseMode
     ? String.fromEnvironment(
         'ANDROID_ADMOB_BANNER_ID',
         defaultValue: 'ca-app-pub-6737616702687889/1500674457',
@@ -20,8 +20,9 @@ const _iosBannerId = kReleaseMode
       )
     : 'ca-app-pub-3940256099942544/2934735716';
 
+String? _oneStoreBannerId;
 String get _bannerId => switch (defaultTargetPlatform) {
-  TargetPlatform.android => _androidBannerId,
+  TargetPlatform.android => _oneStoreBannerId ?? _playBannerId,
   TargetPlatform.iOS => _iosBannerId,
   _ => '',
 };
@@ -40,6 +41,18 @@ bool get _adsEnabled =>
     !(kDebugMode && const bool.fromEnvironment('KKOMI_CAPTURE_SCREENSHOTS'));
 
 Future<void> _initializeAds() async {
+  if (kReleaseMode &&
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      _oneStoreBannerId = await const MethodChannel(
+        'kkomi/ads',
+      ).invokeMethod<String>('oneStoreBannerId');
+    } catch (error) {
+      debugPrint('AdMob banner configuration unavailable: $error');
+      return;
+    }
+  }
   if (!_adsEnabled) return;
 
   final updated = Completer<bool>();
@@ -145,22 +158,24 @@ class AdBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!_adsEnabled) return const SizedBox.shrink();
     final isCurrentRoute = ModalRoute.isCurrentOf(context) ?? true;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final showBanner =
-            visible && constraints.maxWidth >= AdSize.banner.width;
-        // Reserve the banner height up front so content does not jump when
-        // consent finishes or the ad arrives.
-        return SizedBox(
-          height: showBanner ? AdSize.banner.height.toDouble() : 0,
-          child: ValueListenableBuilder<bool>(
-            valueListenable: _adsAllowed,
-            builder: (context, allowed, _) => allowed
-                ? _BottomBanner(visible: showBanner && isCurrentRoute)
-                : const SizedBox.shrink(),
-          ),
+    return ValueListenableBuilder<bool>(
+      valueListenable: _adsAllowed,
+      builder: (context, allowed, _) {
+        // Android can supply its store-specific ID after the first frame.
+        if (!_adsEnabled) return const SizedBox.shrink();
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final showBanner =
+                visible && constraints.maxWidth >= AdSize.banner.width;
+            // Reserve height while consent and the banner are loading.
+            return SizedBox(
+              height: showBanner ? AdSize.banner.height.toDouble() : 0,
+              child: allowed
+                  ? _BottomBanner(visible: showBanner && isCurrentRoute)
+                  : const SizedBox.shrink(),
+            );
+          },
         );
       },
     );

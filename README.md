@@ -34,7 +34,7 @@ PPTX·PPSX·POTX는 Office Kit로 표시합니다. 암호화된 프레젠테이�
 
 디버그 APK는 `com.kobbokkom.kkomi.preview`로 설치되어 Play 설치본과 함께 사용할 수 있습니다. 하단 배너에는 AdMob 테스트 광고를 사용합니다.
 
-릴리스 빌드는 기존 꼬미의 AdMob 앱과 배너 단위를 사용합니다. 변경할 때는 Gradle 속성 `androidAdMobAppId`와 Flutter의 `--dart-define=ANDROID_ADMOB_BANNER_ID=...`를 사용합니다. Play 업로드 서명 정보는 로컬 `android/key.properties`의 `storeFile`, `storePassword`, `keyAlias`, `keyPassword`에 설정합니다.
+릴리스 빌드는 배포 스토어별로 별도의 AdMob 앱과 배너 단위를 사용합니다. Gradle 속성 `androidAdMobAppId`와 Flutter의 `--dart-define=ANDROID_ADMOB_BANNER_ID=...`는 Google Play 빌드에만 적용됩니다. 업로드 서명 정보는 로컬 `android/key.properties`의 `storeFile`, `storePassword`, `keyAlias`, `keyPassword`에 설정합니다.
 
 원스토어용 `com.kobbokkom.kkomi.onestore` APK는 기존 릴리스 파일과 경로가 겹치지 않도록 서명을 설정한 별도 임시 체크아웃에서 `ORG_GRADLE_PROJECT_distribution=onestore flutter build apk --release`로 빌드합니다. `build/app/outputs/flutter-apk/app-release.apk`를 원스토어용 파일명으로 복사해 제출합니다.
 
